@@ -1,10 +1,10 @@
 export default defineEventHandler(async (event) => {
-  if (event.method === 'GET') {
+  if (event.req.method === 'GET') {
     const query = getQuery(event)
     return query['challenge']
   }
 
-  if (event.method !== 'POST') throw createError({ status: 405, message: 'Method Not Allowed' })
+  if (event.req.method !== 'POST') throw createError({ status: 405, message: 'Method Not Allowed' })
 
   const isValidWebhook = await isValidDropboxWebhook(event)
 

@@ -34,7 +34,7 @@ describe('ensureConfiguration method', () => {
   })
 })
 
-vi.mock('#imports', () => ({
+vi.mock('nuxt/server', () => ({
   useRuntimeConfig: vi.fn(() => nuxtConfig.runtimeConfig),
 }))
 

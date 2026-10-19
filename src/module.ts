@@ -9,7 +9,7 @@ export default defineNuxtModule<ModuleOptions>({
     name: 'webhook-validators',
     configKey: 'webhook',
     compatibility: {
-      nuxt: '>=3.0.0',
+      nuxt: '>=4.6.0',
     },
   },
   defaults: {},

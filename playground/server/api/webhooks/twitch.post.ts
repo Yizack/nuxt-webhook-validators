@@ -3,8 +3,8 @@ export default defineEventHandler(async (event) => {
 
   if (!isValidWebhook) throw createError({ status: 401, message: 'Unauthorized: webhook is not valid' })
 
-  const headers = getHeaders(event)
-  const body = await readBody(event)
+  const headers = getRequestHeaders(event)
+  const body = await readBody(event) as { challenge?: string }
 
   const MESSAGE_TYPE = 'Twitch-Eventsub-Message-Type'.toLowerCase()
   const MESSAGE_TYPE_VERIFICATION = 'webhook_callback_verification'

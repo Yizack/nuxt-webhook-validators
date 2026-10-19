@@ -1,4 +1,5 @@
-import { type H3Event, getRequestHeaders } from 'h3'
+import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
+import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 
 const MAX_VALID_TIME_DIFFERENCE = 5
@@ -22,14 +23,14 @@ const extractHeaders = (header: string) => {
 /**
  * Validates Paddle webhooks on the Edge
  * @see {@link https://github.com/PaddleHQ/paddle-node-sdk/blob/main/src/notifications/helpers/webhooks-validator.ts}
- * @param event H3Event
+ * @param event RequestEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidPaddleWebhook = async (event: H3Event): Promise<boolean> => {
-  const config = ensureConfiguration('paddle', event)
+export const isValidPaddleWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+  const config = ensureConfiguration('paddle')
 
-  const headers = getRequestHeaders(event)
-  const body = await readRawBodyClone(event)
+  const headers = getRequestHeaders(event as RequestEvent)
+  const body = await readRawBodyClone(event as RequestEvent)
 
   const paddleSignature = headers[PADDLE_SIGNATURE]
 

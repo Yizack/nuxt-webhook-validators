@@ -1,4 +1,5 @@
-import { type H3Event, getRequestHeaders } from 'h3'
+import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
+import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 
 const POLAR_SIGNATURE_ID = 'webhook-id'
@@ -9,14 +10,14 @@ const DEFAULT_TOLERANCE = 300 // 5 minutes
 /**
  * Validates Polar.sh webhooks on the Edge
  * @see {@link https://docs.polar.sh/api/webhooks#verify-signature}
- * @param event H3Event
+ * @param event RequestEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidPolarWebhook = async (event: H3Event): Promise<boolean> => {
-  const config = ensureConfiguration('polar', event)
+export const isValidPolarWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+  const config = ensureConfiguration('polar')
 
-  const headers = getRequestHeaders(event)
-  const body = await readRawBodyClone(event)
+  const headers = getRequestHeaders(event as RequestEvent)
+  const body = await readRawBodyClone(event as RequestEvent)
 
   const webhookId = headers[POLAR_SIGNATURE_ID]
   const webhookSignature = headers[POLAR_SIGNATURE]

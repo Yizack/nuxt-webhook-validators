@@ -2,7 +2,7 @@ export default defineEventHandler(async (event) => {
   const isValidWebhook = await isValidDiscordWebhook(event)
   if (!isValidWebhook) throw createError({ status: 401, message: 'Unauthorized: webhook is not valid' })
 
-  const body = await readBody(event)
+  const body = await readBody(event) as { type: number }
 
   /**
    * The PING message is used during the initial webhook handshake, and is

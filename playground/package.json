@@ -3,11 +3,12 @@
   "name": "webhook-validators-playground",
   "type": "module",
   "scripts": {
-    "dev": "nuxi dev",
-    "build": "nuxi build",
-    "generate": "nuxi generate"
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview"
   },
   "dependencies": {
-    "nuxt": "^4.5.1"
+    "nuxt": "npm:nuxt-nightly@5x"
   }
 }

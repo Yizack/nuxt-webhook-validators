@@ -1,7 +1,6 @@
 import { snakeCase } from 'scule'
-import { type H3Event, createError } from 'h3'
+import { createError, useRuntimeConfig } from 'nuxt/server'
 import type { RuntimeConfig } from '@nuxt/schema'
-import { useRuntimeConfig } from '#imports'
 
 type Optional<T, K extends keyof T>
   = Omit<T, K> & Partial<Pick<T, K>> extends infer O
@@ -19,14 +18,13 @@ export const configContext: { provider: WebhookProviders | null } = {
 
 export const ensureConfiguration = <T extends WebhookProviders, K extends WebhookProviderOptions<T> = never>(
   provider: T,
-  event?: H3Event,
   options?: {
     optional?: K[]
     matrix?: K[][]
   },
 ) => {
   if (configContext.provider) provider = configContext.provider as T
-  const runtimeConfig = useRuntimeConfig(event).webhook[provider]
+  const runtimeConfig = useRuntimeConfig().webhook[provider]
   if (configContext.provider) configContext.provider = null
 
   const anyFullySatisfied = options?.matrix?.some(m => m.every(key => runtimeConfig[key]))

@@ -1,6 +1,6 @@
-import { type H3Event, getRequestHeaders } from 'h3'
+import { type RequestEvent, getRequestHeaders, useRuntimeConfig } from 'nuxt/server'
+import type { H3Event } from 'h3'
 import { verifyPublicSignature, ED25519, validateSha256, stripPemHeaders, readRawBodyClone } from '../utils'
-import { useRuntimeConfig } from '#imports'
 
 const MAILCHANNELS_CONTENT_DIGEST = 'content-digest'
 const MAILCHANNELS_SIGNATURE = 'signature'
@@ -42,15 +42,15 @@ const extractInputValues = (header: string) => {
 /**
  * Validates MailChannels webhooks on the Edge
  * @see {@link https://docs.mailchannels.net/email-api/advanced/delivery-events/#verifying-message-signatures}
- * @param event H3Event
+ * @param event RequestEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidMailChannelsWebhook = async (event: H3Event): Promise<boolean> => {
-  // const config = ensureConfiguration('mailchannels', event) // No need to ensure mailchannels configuration
-  const config = useRuntimeConfig(event).webhook.mailchannels
+export const isValidMailChannelsWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+  // const config = ensureConfiguration('mailchannels') // No need to ensure mailchannels configuration
+  const config = useRuntimeConfig().webhook.mailchannels
 
-  const headers = getRequestHeaders(event)
-  const body = await readRawBodyClone(event)
+  const headers = getRequestHeaders(event as RequestEvent)
+  const body = await readRawBodyClone(event as RequestEvent)
 
   const contentDigest = headers[MAILCHANNELS_CONTENT_DIGEST]
   const messageSignature = headers[MAILCHANNELS_SIGNATURE]

@@ -1,4 +1,5 @@
-import { type H3Event, getRequestHeaders } from 'h3'
+import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
+import type { H3Event } from 'h3'
 import { ensureConfiguration, readBodyClone } from '../utils'
 
 const baseAPI = import.meta.dev ? 'https://api-m.sandbox.paypal.com/v1' : 'https://api-m.paypal.com/v1'
@@ -6,14 +7,14 @@ const baseAPI = import.meta.dev ? 'https://api-m.sandbox.paypal.com/v1' : 'https
 /**
  * Validates PayPal webhooks on the Edge
  * @see {@link https://developer.paypal.com/docs/api/webhooks/v1/#verify-webhook-signature_post}
- * @param event H3Event
+ * @param event RequestEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidPaypalWebhook = async (event: H3Event): Promise<boolean> => {
-  const config = ensureConfiguration('paypal', event)
+export const isValidPaypalWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+  const config = ensureConfiguration('paypal')
 
-  const headers = getRequestHeaders(event)
-  const body = await readBodyClone(event)
+  const headers = getRequestHeaders(event as RequestEvent)
+  const body = await readBodyClone(event as RequestEvent)
 
   if (!body || !headers) return false
 

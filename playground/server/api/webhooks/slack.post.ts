@@ -1,7 +1,7 @@
 export default defineEventHandler(async (event) => {
   const isValidWebhook = await isValidSlackWebhook(event)
 
-  const body = await readBody(event)
+  const body = await readBody(event) as { challenge?: string }
 
   if (body.challenge) {
     return body.challenge

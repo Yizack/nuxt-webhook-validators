@@ -1,6 +1,6 @@
-import { type H3Event, getRequestHeaders } from 'h3'
+import { type RequestEvent, getRequestHeaders, useRuntimeConfig } from 'nuxt/server'
+import type { H3Event } from 'h3'
 import { verifyPublicSignature, RSASSA_PKCS1_v1_5_SHA256, stripPemHeaders, readRawBodyClone } from '../utils'
-import { useRuntimeConfig } from '#imports'
 
 const KICK_MESSAGE_ID = 'Kick-Event-Message-Id'.toLowerCase()
 const KICK_MESSAGE_TIMESTAMP = 'Kick-Event-Message-Timestamp'.toLowerCase()
@@ -19,15 +19,15 @@ twIDAQAB
 /**
  * Validates Kick webhooks on the Edge
  * @see {@link https://docs.kick.com/events/webhook-security#webhook-sender-validation}
- * @param event H3Event
+ * @param event RequestEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidKickWebhook = async (event: H3Event): Promise<boolean> => {
-  // const config = ensureConfiguration('kick', event) // No need to ensure kick configuration
-  const config = useRuntimeConfig(event).webhook.kick
+export const isValidKickWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+  // const config = ensureConfiguration('kick') // No need to ensure kick configuration
+  const config = useRuntimeConfig().webhook.kick
 
-  const headers = getRequestHeaders(event)
-  const body = await readRawBodyClone(event)
+  const headers = getRequestHeaders(event as RequestEvent)
+  const body = await readRawBodyClone(event as RequestEvent)
 
   const messageId = headers[KICK_MESSAGE_ID]
   const messageTimestamp = headers[KICK_MESSAGE_TIMESTAMP]
