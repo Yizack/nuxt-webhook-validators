@@ -8,7 +8,8 @@
 [![Nuxt][nuxt-src]][nuxt-href]
 [![Modules][modules-src]][modules-href]
 
-A simple nuxt module that works on the edge to easily validate incoming webhooks from different services.
+A simple Nuxt module that works on the edge to easily validate incoming webhooks from different
+services.
 
 - [✨ Release Notes](CHANGELOG.md)
 
@@ -34,7 +35,7 @@ npx nuxi@latest module add webhook-validators
 
 2. Add the module in your `nuxt.config.ts`
 
-```js
+```ts
 export default defineNuxtConfig({
   modules: [
     'nuxt-webhook-validators'
@@ -54,7 +55,7 @@ The helpers return a boolean value indicating if the webhook request is valid or
 
 The config can be defined directly from the `runtimeConfig` in your `nuxt.config.ts`:
 
-```js
+```ts
 export default defineNuxtConfig({
   runtimeConfig: {
     webhook: {
@@ -72,7 +73,9 @@ It can also be set using environment variables:
 NUXT_WEBHOOK_<PROVIDER>_<REQUIRED_PROPERTY> = ""
 ```
 
-Go to [playground/.env.example](./playground/.env.example) or [playground/nuxt.config.ts](./playground/nuxt.config.ts) to see a list of all the available properties needed for each provider.
+Go to [playground/.env.example](./playground/.env.example) or
+[playground/Nuxt.config.ts](./playground/nuxt.config.ts) to see a list of all the available
+properties needed for each provider.
 
 #### Supported webhook validators
 
@@ -103,7 +106,8 @@ Go to [playground/.env.example](./playground/.env.example) or [playground/nuxt.c
 - Twitch
 - Vercel
 
-You can add your favorite webhook validator by creating a new file in  [src/runtime/server/lib/validators/](./src/runtime/server/lib/validators/)
+You can add your favorite webhook validator by creating a new file in
+[src/runtime/server/lib/validators/](./src/runtime/server/lib/validators/)
 
 ## Examples
 
@@ -113,7 +117,7 @@ Validate a GitHub webhook in a server API route.
 
 `~~/server/api/webhooks/github.post.ts`
 
-```js
+```ts
 export default defineEventHandler(async (event) => {
   const isValidWebhook = await isValidGitHubWebhook(event)
 
@@ -129,9 +133,10 @@ export default defineEventHandler(async (event) => {
 
 ## Reading the request body
 
-Make sure to read the body after validating the webhook, as most validators rely on a caching/cloning of the raw body to compute the signature and validate the webhook.
+Make sure to read the body after validating the webhook, as most validators rely on a
+caching/cloning of the raw body to compute the signature and validate the webhook.
 
-```js
+```ts
 export default defineEventHandler(async (event) => {
   const isValidWebhook = await isValidGitHubWebhook(event)
 
