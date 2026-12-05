@@ -1,6 +1,40 @@
 # Changelog
 
 
+## v0.3.0
+
+[compare changes](https://github.com/Yizack/nuxt-webhook-validators/compare/v0.2.12...v0.3.0)
+
+### 🚀 Enhancements
+
+- ⚠️  Move to `nuxt/server` for Nuxt 5 compatibility ([fae3e1d](https://github.com/Yizack/nuxt-webhook-validators/commit/fae3e1d))
+
+### 🩹 Fixes
+
+- **kick:** Fetch public key from API ([#24](https://github.com/Yizack/nuxt-webhook-validators/pull/24))
+- **mailchannels:** Match signature parameters ([818e4fd](https://github.com/Yizack/nuxt-webhook-validators/commit/818e4fd))
+
+### 📖 Documentation
+
+- Format README ([21581db](https://github.com/Yizack/nuxt-webhook-validators/commit/21581db))
+
+### 🏡 Chore
+
+- Update all deps ([f323ee9](https://github.com/Yizack/nuxt-webhook-validators/commit/f323ee9))
+
+### 🤖 CI
+
+- Upgrade pnpm setup action to v3 ([e6a62ca](https://github.com/Yizack/nuxt-webhook-validators/commit/e6a62ca))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️  Move to `nuxt/server` for Nuxt 5 compatibility ([fae3e1d](https://github.com/Yizack/nuxt-webhook-validators/commit/fae3e1d))
+
+### ❤️ Contributors
+
+- Yizack Rangel ([@Yizack](https://github.com/Yizack))
+- Ahmed Rangel ([@ahmedrangel](https://github.com/ahmedrangel))
+
 ## v0.2.12
 
 [compare changes](https://github.com/Yizack/nuxt-webhook-validators/compare/v0.2.11...v0.2.12)
