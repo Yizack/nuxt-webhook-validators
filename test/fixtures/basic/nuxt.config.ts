@@ -1,7 +1,12 @@
 import { defineNuxtConfig } from 'nuxt/config'
+import type { RuntimeConfig } from '@nuxt/schema'
 import myModule from '../../../src/module'
 // @ts-expect-error generated on test command
 import { rsaKeys, ed25519Keys } from './test-keys.json'
+
+type FixtureNuxtConfig = ReturnType<typeof defineNuxtConfig> & {
+  runtimeConfig: RuntimeConfig
+}
 
 export default defineNuxtConfig({
   modules: [myModule],
@@ -95,4 +100,4 @@ export default defineNuxtConfig({
   },
   serverDir: '../../../playground/server',
   compatibilityDate: '2026-08-02',
-})
+}) as FixtureNuxtConfig

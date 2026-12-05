@@ -2,8 +2,12 @@ shamefullyHoist: true
 strictPeerDependencies: false
 
 packages:
-  - "playground"
+  - 'playground'
 
 allowBuilds:
   esbuild: false
   unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - '@vue/language-core@3.4.0'
+  - vue-tsc@3.4.0
