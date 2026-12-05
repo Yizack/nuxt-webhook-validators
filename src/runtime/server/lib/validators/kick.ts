@@ -6,16 +6,6 @@ const KICK_MESSAGE_ID = 'Kick-Event-Message-Id'.toLowerCase()
 const KICK_MESSAGE_TIMESTAMP = 'Kick-Event-Message-Timestamp'.toLowerCase()
 const KICK_MESSAGE_SIGNATURE = 'Kick-Event-Signature'.toLowerCase()
 
-const KICK_PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq/+l1WnlRrGSolDMA+A8
-6rAhMbQGmQ2SapVcGM3zq8ANXjnhDWocMqfWcTd95btDydITa10kDvHzw9WQOqp2
-MZI7ZyrfzJuz5nhTPCiJwTwnEtWft7nV14BYRDHvlfqPUaZ+1KR4OCaO/wWIk/rQ
-L/TjY0M70gse8rlBkbo2a8rKhu69RQTRsoaf4DVhDPEeSeI5jVrRDGAMGL3cGuyY
-6CLKGdjVEM78g3JfYOvDU/RvfqD7L89TZ3iN94jrmWdGz34JNlEI5hqK8dd7C5EF
-BEbZ5jgB8s8ReQV8H+MkuffjdAj3ajDDX3DOJMIut1lBrUVD1AaSrGCKHooWoL2e
-twIDAQAB
------END PUBLIC KEY-----`
-
 /**
  * Validates Kick webhooks on the Edge
  * @see {@link https://docs.kick.com/events/webhook-security#webhook-sender-validation}
@@ -36,7 +26,16 @@ export const isValidKickWebhook = async (event: H3Event): Promise<boolean> => {
   if (!body || !messageId || !messageTimestamp || !messageSignature) return false
 
   const payload = `${messageId}.${messageTimestamp}.${body}`
-  const publicKey = stripPemHeaders(config.publicKey || KICK_PUBLIC_KEY_PEM)
+
+  let publicKey = config.publicKey || undefined
+  if (!publicKey) {
+    const publicKeyResponse = await $fetch<{ data: { public_key: string } }>('/public/v1/public-key', {
+      baseURL: 'https://api.kick.com',
+    }).catch(() => null)
+    publicKey = publicKeyResponse?.data?.public_key
+  }
+  if (!publicKey) return false
+  publicKey = stripPemHeaders(publicKey)
 
   const isValid = await verifyPublicSignature(publicKey, RSASSA_PKCS1_v1_5_SHA256, payload, messageSignature, {
     encoding: 'base64',
