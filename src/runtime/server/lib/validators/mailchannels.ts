@@ -44,7 +44,7 @@ const extractInputValues = (header: string) => {
 
 /**
  * Validates MailChannels webhooks on the Edge
- * @see {@link https://docs.mailchannels.net/email-api/advanced/delivery-events/#verifying-message-signatures}
+ * @see {@link https://docs.mailchannels.com/email-api/webhooks#verifying-message-signatures}
  * @param event RequestEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
