@@ -1,6 +1,13 @@
-import { subtle, type webcrypto } from 'node:crypto'
+import { subtle, timingSafeEqual, type webcrypto } from 'node:crypto'
 
 export const encoder = new TextEncoder()
+
+export const safeEqual = (left: string, right: string) => {
+  const a = Buffer.from(left)
+  const b = Buffer.from(right)
+  if (a.length !== b.length) return false
+  return timingSafeEqual(a, b)
+}
 
 export const computeSignature = async (
   secretKey: string,
