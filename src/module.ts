@@ -1,5 +1,6 @@
 import { defineNuxtModule, createResolver, addServerImportsDir, resolveServerVariant } from '@nuxt/kit'
 import { defu } from 'defu'
+import pkg from '../package.json'
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ModuleOptions {}
@@ -8,6 +9,7 @@ export default defineNuxtModule<ModuleOptions>({
   meta: {
     name: 'webhook-validators',
     configKey: 'webhook',
+    version: pkg.version,
     compatibility: {
       nuxt: '>=4.6.0',
     },
