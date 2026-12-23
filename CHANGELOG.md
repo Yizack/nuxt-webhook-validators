@@ -1,6 +1,28 @@
 # Changelog
 
 
+## v0.3.1
+
+[compare changes](https://github.com/Yizack/nuxt-webhook-validators/compare/v0.3.0...v0.3.1)
+
+### 🩹 Fixes
+
+- **webhooks:** Add server-variant body readers for nitro 2 and newer request events ([75ce116](https://github.com/Yizack/nuxt-webhook-validators/commit/75ce116))
+- **validators:** Implicitly import $fetch ([9694e39](https://github.com/Yizack/nuxt-webhook-validators/commit/9694e39))
+- Make h3 a peer dependency ([10c7427](https://github.com/Yizack/nuxt-webhook-validators/commit/10c7427))
+
+### 📖 Documentation
+
+- **mailchannels:** Update signature docs URL ([b7a5543](https://github.com/Yizack/nuxt-webhook-validators/commit/b7a5543))
+
+### 🏡 Chore
+
+- **nuxt:** Migrate playground to use `nuxt/server` ([0cbc8dc](https://github.com/Yizack/nuxt-webhook-validators/commit/0cbc8dc))
+
+### ❤️ Contributors
+
+- Yizack Rangel ([@Yizack](https://github.com/Yizack))
+
 ## v0.3.0
 
 [compare changes](https://github.com/Yizack/nuxt-webhook-validators/compare/v0.2.12...v0.3.0)
