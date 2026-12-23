@@ -3,8 +3,5 @@ export default defineNuxtConfig({
     '../src/module',
   ],
   devtools: { enabled: true },
-  experimental: {
-    nitroAutoImports: true,
-  },
-  compatibilityDate: '2026-08-02',
+  compatibilityDate: '2026-12-23',
 })

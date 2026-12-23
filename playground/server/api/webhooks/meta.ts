@@ -1,3 +1,5 @@
+import { defineEventHandler, createError, getQuery } from 'nuxt/server'
+
 export default defineEventHandler(async (event) => {
   if (event.req.method === 'GET') {
     const query = getQuery(event)

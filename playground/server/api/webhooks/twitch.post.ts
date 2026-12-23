@@ -1,3 +1,5 @@
+import { defineEventHandler, createError, getRequestHeaders, readBody } from 'nuxt/server'
+
 export default defineEventHandler(async (event) => {
   const isValidWebhook = await isValidTwitchWebhook(event)
 
