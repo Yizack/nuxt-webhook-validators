@@ -1,4 +1,5 @@
 import { type RequestEvent, getRequestHeaders, useRuntimeConfig } from 'nuxt/server'
+import { $fetch } from 'ofetch'
 import { verifyPublicSignature, ED25519, validateSha256, stripPemHeaders, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 

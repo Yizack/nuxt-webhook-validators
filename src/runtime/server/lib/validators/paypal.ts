@@ -1,4 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
+import { $fetch } from 'ofetch'
 import { ensureConfiguration, readBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
