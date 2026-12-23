@@ -1,6 +1,6 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import type { H3Event } from 'h3'
 import { ensureConfiguration, readRawBodyClone, validateSha256, verifyJwt } from '../utils'
+import type { WebhookEvent } from '../../types/event'
 
 const NETLIFY_SIGNATURE = 'X-Webhook-Signature'.toLowerCase()
 const ISSUER = 'netlify'
@@ -9,14 +9,14 @@ const ALGORITHM = 'HS256'
 /**
  * Validates Netlify webhooks on the Edge
  * @see {@link https://docs.netlify.com/deploy/deploy-notifications/#payload-signature}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidNetlifyWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidNetlifyWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const config = ensureConfiguration('netlify')
 
   const headers = getRequestHeaders(event as RequestEvent)
-  const body = await readRawBodyClone(event as RequestEvent)
+  const body = await readRawBodyClone(event)
 
   const header = headers[NETLIFY_SIGNATURE]
 

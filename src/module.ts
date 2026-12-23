@@ -1,4 +1,4 @@
-import { defineNuxtModule, createResolver, addServerImportsDir } from '@nuxt/kit'
+import { defineNuxtModule, createResolver, addServerImportsDir, resolveServerVariant } from '@nuxt/kit'
 import { defu } from 'defu'
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -15,6 +15,16 @@ export default defineNuxtModule<ModuleOptions>({
   defaults: {},
   setup(options, nuxt) {
     const { resolve } = createResolver(import.meta.url)
+
+    const bodyClonePath = resolveServerVariant({
+      nuxt: resolve('./runtime/server/lib/utils/body-clone'),
+      nitro2: resolve('./runtime/server/lib/utils/body-clone.legacy'),
+    })
+
+    if (bodyClonePath) {
+      nuxt.options.alias['#nuxt-webhook-validators/body-clone'] = bodyClonePath
+    }
+
     addServerImportsDir(resolve('./runtime/server/lib/validators'))
 
     const runtimeConfig = nuxt.options.runtimeConfig

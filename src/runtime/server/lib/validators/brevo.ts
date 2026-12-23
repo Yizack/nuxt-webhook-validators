@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeader, getRequestIP, useRuntimeConfig } from 'nuxt/server'
-import type { H3Event } from 'h3'
+import type { WebhookEvent } from '../../types/event'
 
 const ALLOWED_IP_RANGES = ['1.179.112.0/20', '172.246.240.0/20']
 
@@ -18,10 +18,10 @@ const isIpInRange = (ip: string, cidr: string) => {
 /**
  * Validates Brevo webhooks on the Edge
  * @see {@link https://help.brevo.com/hc/en-us/articles/27824932835474}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidBrevoWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidBrevoWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const ip = getRequestIP(event as RequestEvent, { xForwardedFor: true })
 
   if (!ip || !ALLOWED_IP_RANGES.some(cidr => isIpInRange(ip, cidr))) return false

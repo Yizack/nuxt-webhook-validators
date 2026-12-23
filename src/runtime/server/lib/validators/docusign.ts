@@ -1,6 +1,6 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone, verifyBasicAuth } from '../utils'
+import type { WebhookEvent } from '../../types/event'
 
 const DOCUSIGN_SIGNATURE_PREFIX = 'X-Docusign-Signature-'.toLowerCase()
 const DOCUSIGN_AUTHORIZATION = 'authorization'
@@ -8,10 +8,10 @@ const DOCUSIGN_AUTHORIZATION = 'authorization'
 /**
  * Validates Docusign webhooks on the Edge
  * @see {@link https://developers.docusign.com/platform/webhooks/connect/validate}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidDocusignWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidDocusignWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const config = ensureConfiguration('docusign', {
     matrix: [
       ['secretKey'],
@@ -20,7 +20,7 @@ export const isValidDocusignWebhook = async (event: RequestEvent | H3Event): Pro
   })
 
   const headers = getRequestHeaders(event as RequestEvent)
-  const body = await readRawBodyClone(event as RequestEvent)
+  const body = await readRawBodyClone(event)
 
   const webhookSignatures = Object.entries(headers)
     .filter(([key]) => {

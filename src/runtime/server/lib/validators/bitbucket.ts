@@ -1,6 +1,6 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import type { WebhookEvent } from '../../types/event'
 
 const BITBUCKET_SIGNATURE = 'X-Hub-Signature'.toLowerCase()
 const HMAC_PREFIX = 'sha256='
@@ -8,14 +8,14 @@ const HMAC_PREFIX = 'sha256='
 /**
  * Validates Bitbucket webhooks on the Edge
  * @see {@link https://support.atlassian.com/bitbucket-cloud/docs/manage-webhooks/#Validating-webhook-deliveries}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidBitbucketWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidBitbucketWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const config = ensureConfiguration('bitbucket')
 
   const headers = getRequestHeaders(event as RequestEvent)
-  const body = await readRawBodyClone(event as RequestEvent)
+  const body = await readRawBodyClone(event)
 
   const signature = headers[BITBUCKET_SIGNATURE]
 

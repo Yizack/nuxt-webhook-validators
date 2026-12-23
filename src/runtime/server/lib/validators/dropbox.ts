@@ -1,20 +1,20 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import type { WebhookEvent } from '../../types/event'
 
 const DROPBOX_SIGNATURE = 'X-Dropbox-Signature'.toLowerCase()
 
 /**
  * Validates Dropbox webhooks on the Edge
  * @see {@link https://www.dropbox.com/developers/reference/webhooks}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidDropboxWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidDropboxWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const config = ensureConfiguration('dropbox')
 
   const headers = getRequestHeaders(event as RequestEvent)
-  const body = await readRawBodyClone(event as RequestEvent)
+  const body = await readRawBodyClone(event)
 
   const webhookSignature = headers[DROPBOX_SIGNATURE]
 

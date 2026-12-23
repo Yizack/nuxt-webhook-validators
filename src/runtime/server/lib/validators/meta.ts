@@ -1,20 +1,20 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import type { WebhookEvent } from '../../types/event'
 
 const META_SIGNATURE = 'X-Hub-Signature-256'.toLowerCase()
 
 /**
  * Validates Meta webhooks on the Edge
  * @see {@link https://developers.facebook.com/docs/messenger-platform/webhooks#validate-payloads}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidMetaWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidMetaWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const config = ensureConfiguration('meta')
 
   const headers = getRequestHeaders(event as RequestEvent)
-  const body = await readRawBodyClone(event as RequestEvent)
+  const body = await readRawBodyClone(event)
 
   const signatureHeader = headers[META_SIGNATURE]
 

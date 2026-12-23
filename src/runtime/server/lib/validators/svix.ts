@@ -1,6 +1,6 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import type { WebhookEvent } from '../../types/event'
 
 const SVIX_SIGNATURE_ID = 'svix-id'
 const SVIX_SIGNATURE = 'svix-signature'
@@ -9,14 +9,14 @@ const SVIX_SIGNATURE_TIMESTAMP = 'svix-timestamp'
 /**
  * Validates Svix webhooks on the Edge
  * @see {@link https://docs.svix.com/receiving/verifying-payloads/how-manual}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidSvixWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidSvixWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const config = ensureConfiguration('svix')
 
   const headers = getRequestHeaders(event as RequestEvent)
-  const body = await readRawBodyClone(event as RequestEvent)
+  const body = await readRawBodyClone(event)
 
   const webhookId = headers[SVIX_SIGNATURE_ID]
   const webhookSignature = headers[SVIX_SIGNATURE]

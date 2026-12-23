@@ -1,6 +1,6 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import type { WebhookEvent } from '../../types/event'
 
 const SLACK_SIGNATURE = 'X-Slack-Signature'.toLowerCase()
 const SLACK_TIMESTAMP = 'X-Slack-Request-Timestamp'.toLowerCase()
@@ -9,14 +9,14 @@ const DEFAULT_TOLERANCE = 300 // 5 minutes
 /**
  * Validates Slack webhooks on the Edge
  * @see {@link https://docs.slack.dev/authentication/verifying-requests-from-slack/}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidSlackWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidSlackWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const config = ensureConfiguration('slack')
 
   const headers = getRequestHeaders(event as RequestEvent)
-  const body = await readRawBodyClone(event as RequestEvent)
+  const body = await readRawBodyClone(event)
 
   const fullSignature = headers[SLACK_SIGNATURE]
   const timestamp = headers[SLACK_TIMESTAMP]

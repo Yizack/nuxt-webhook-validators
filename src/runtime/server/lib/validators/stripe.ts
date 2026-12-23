@@ -1,6 +1,6 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import type { H3Event } from 'h3'
 import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import type { WebhookEvent } from '../../types/event'
 
 const DEFAULT_TOLERANCE = 300
 const STRIPE_SIGNATURE = 'Stripe-Signature'.toLowerCase()
@@ -23,14 +23,14 @@ const extractHeaders = (header: string) => {
 /**
  * Validates Stripe webhooks on the Edge
  * @see {@link https://docs.stripe.com/webhooks?verify=verify-manually}
- * @param event RequestEvent
+ * @param event WebhookEvent
  * @returns {boolean} `true` if the webhook is valid, `false` otherwise
  */
-export const isValidStripeWebhook = async (event: RequestEvent | H3Event): Promise<boolean> => {
+export const isValidStripeWebhook = async (event: WebhookEvent): Promise<boolean> => {
   const config = ensureConfiguration('stripe')
 
   const headers = getRequestHeaders(event as RequestEvent)
-  const body = await readRawBodyClone(event as RequestEvent)
+  const body = await readRawBodyClone(event)
 
   const stripeSignature = headers[STRIPE_SIGNATURE]
 
