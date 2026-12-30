@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const GITHUB_SIGNATURE = 'X-Hub-Signature-256'.toLowerCase()
@@ -22,9 +22,9 @@ export const isValidGitHubWebhook = async (event: WebhookEvent): Promise<boolean
 
   const parts = header.split('=')
   const webhookSignature = parts[1]
+  if (!webhookSignature) return false
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, body)
-  return computedHash === webhookSignature
+  return verifySignature(config.secretKey, HMAC_SHA256, body, webhookSignature)
 }
 
 /**

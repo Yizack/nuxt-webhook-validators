@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone, verifyBasicAuth } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone, verifyBasicAuth } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const DOCUSIGN_SIGNATURE_PREFIX = 'X-Docusign-Signature-'.toLowerCase()
@@ -39,8 +39,13 @@ export const isValidDocusignWebhook = async (event: WebhookEvent): Promise<boole
 
   if (config.secretKey) {
     if (!body || !webhookSignatures?.length) return false
-    const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, body, { encoding: 'base64' })
-    if (!webhookSignatures.includes(computedHash)) return false
+
+    let hasValidSignature = false
+    for (const signature of webhookSignatures) {
+      hasValidSignature = await verifySignature(config.secretKey, HMAC_SHA256, body, signature, { encoding: 'base64' })
+      if (hasValidSignature) break
+    }
+    if (!hasValidSignature) return false
   }
 
   return true

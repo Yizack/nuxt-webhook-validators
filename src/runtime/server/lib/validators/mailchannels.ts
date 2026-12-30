@@ -1,6 +1,6 @@
 import { type RequestEvent, getRequestHeaders, useRuntimeConfig } from 'nuxt/server'
 import { $fetch } from 'ofetch'
-import { verifyPublicSignature, ED25519, validateSha256, stripPemHeaders, readRawBodyClone } from '../utils'
+import { verifySignature, ED25519, validateSha256, stripPemHeaders, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const MAILCHANNELS_CONTENT_DIGEST = 'content-digest'
@@ -88,10 +88,8 @@ export const isValidMailChannelsWebhook = async (event: WebhookEvent): Promise<b
   }
   publicKey = stripPemHeaders(publicKey)
 
-  const isValid = await verifyPublicSignature(publicKey, ED25519, signingString, signature, {
+  return verifySignature(publicKey, ED25519, signingString, signature, {
     encoding: 'base64',
     format: 'spki',
   })
-
-  return isValid
 }

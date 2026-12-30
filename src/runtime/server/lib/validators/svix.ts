@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const SVIX_SIGNATURE_ID = 'svix-id'
@@ -32,8 +32,9 @@ export const isValidSvixWebhook = async (event: WebhookEvent): Promise<boolean> 
 
   for (const signatureEntry of signatureEntries) {
     const signature = signatureEntry.split(',')[1]
-    const computedBase64 = await computeSignature(secretKey, HMAC_SHA256, payload, { encoding: 'base64', decodeKey: true })
-    if (computedBase64 === signature) return true
+    if (!signature) continue
+    const isValid = await verifySignature(secretKey, HMAC_SHA256, payload, signature, { encoding: 'base64', decodeKey: true })
+    if (isValid) return true
   }
 
   return false

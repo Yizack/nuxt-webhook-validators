@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const BITBUCKET_SIGNATURE = 'X-Hub-Signature'.toLowerCase()
@@ -21,6 +21,7 @@ export const isValidBitbucketWebhook = async (event: WebhookEvent): Promise<bool
 
   if (!signature || !body) return false
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, body)
-  return signature === `${HMAC_PREFIX}${computedHash}`
+  if (!signature.startsWith(HMAC_PREFIX)) return false
+
+  return verifySignature(config.secretKey, HMAC_SHA256, body, signature.slice(HMAC_PREFIX.length))
 }

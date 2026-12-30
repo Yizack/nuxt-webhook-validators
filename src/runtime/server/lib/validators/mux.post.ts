@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const MUX_SIGNATURE = 'Mux-Signature'.toLowerCase()
@@ -42,6 +42,5 @@ export const isValidMuxWebhook = async (event: WebhookEvent): Promise<boolean> =
 
   const payload = `${webhookTimestamp}.${body}`
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, payload)
-  return computedHash === webhookSignature
+  return verifySignature(config.secretKey, HMAC_SHA256, payload, webhookSignature)
 }

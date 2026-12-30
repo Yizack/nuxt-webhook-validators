@@ -1,6 +1,6 @@
 import { type RequestEvent, getRequestHeaders, useRuntimeConfig } from 'nuxt/server'
 import { $fetch } from 'ofetch'
-import { verifyPublicSignature, RSASSA_PKCS1_v1_5_SHA256, stripPemHeaders, readRawBodyClone } from '../utils'
+import { verifySignature, RSASSA_PKCS1_v1_5_SHA256, stripPemHeaders, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const KICK_MESSAGE_ID = 'Kick-Event-Message-Id'.toLowerCase()
@@ -38,9 +38,8 @@ export const isValidKickWebhook = async (event: WebhookEvent): Promise<boolean> 
   if (!publicKey) return false
   publicKey = stripPemHeaders(publicKey)
 
-  const isValid = await verifyPublicSignature(publicKey, RSASSA_PKCS1_v1_5_SHA256, payload, messageSignature, {
+  return verifySignature(publicKey, RSASSA_PKCS1_v1_5_SHA256, payload, messageSignature, {
     encoding: 'base64',
     format: 'spki',
   })
-  return isValid
 }

@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const HEROKU_HMAC = 'Heroku-Webhook-Hmac-SHA256'.toLowerCase()
@@ -22,6 +22,5 @@ export const isValidHerokuWebhook = async (event: WebhookEvent): Promise<boolean
 
   const webhookSignature = header
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, body, { encoding: 'base64' })
-  return computedHash === webhookSignature
+  return verifySignature(config.secretKey, HMAC_SHA256, body, webhookSignature, { encoding: 'base64' })
 }

@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const DEFAULT_TOLERANCE = 300 // 5 minutes tolerance
@@ -60,7 +60,5 @@ export const isValidHygraphWebhook = async (event: WebhookEvent): Promise<boolea
     TimeStamp: webhookTimestamp,
   })
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, payload, { encoding: 'base64' })
-
-  return computedHash === webhookSignature
+  return verifySignature(config.secretKey, HMAC_SHA256, payload, webhookSignature, { encoding: 'base64' })
 }

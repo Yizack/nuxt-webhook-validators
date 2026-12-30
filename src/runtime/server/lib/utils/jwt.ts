@@ -1,6 +1,6 @@
 import { HMAC_SHA256 } from './algorithms'
 import { base64ToBase64Url, base64UrlToBase64 } from './base64'
-import { computeSignature } from './signatures'
+import { computeSignature, verifySignature } from './signatures'
 
 export const createJwt = async (
   secret: string,
@@ -33,8 +33,15 @@ export const verifyJwt = async (token: string, secret: string, options: { issuer
   const jwt = getJwtParts(token)
   if (!jwt) return null
 
-  const computedSignature = await computeSignature(secret, HMAC_SHA256, `${jwt.header}.${jwt.payload}`, { encoding: 'base64' })
-  if (computedSignature !== base64UrlToBase64(jwt.signature)) return null
+  const isValidSignature = await verifySignature(
+    secret,
+    HMAC_SHA256,
+    `${jwt.header}.${jwt.payload}`,
+    base64UrlToBase64(jwt.signature),
+    { encoding: 'base64' },
+  )
+
+  if (!isValidSignature) return null
 
   const decodedJwtHeader = Buffer.from(jwt.header, 'base64').toString('utf-8')
   const jsonJwtHeader: { alg: string, typ: string } = JSON.parse(decodedJwtHeader)

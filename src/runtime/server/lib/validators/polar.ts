@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const POLAR_SIGNATURE_ID = 'webhook-id'
@@ -31,6 +31,8 @@ export const isValidPolarWebhook = async (event: WebhookEvent): Promise<boolean>
 
   const payload = `${webhookId}.${webhookTimestamp}.${body}`
 
-  const computedSignature = await computeSignature(config.secretKey, HMAC_SHA256, payload, { encoding: 'base64' })
-  return computedSignature === webhookSignature.split(',')[1]
+  const signature = webhookSignature.split(',')[1]
+  if (!signature) return false
+
+  return verifySignature(config.secretKey, HMAC_SHA256, payload, signature, { encoding: 'base64' })
 }

@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const MAX_VALID_TIME_DIFFERENCE = 5
@@ -44,6 +44,5 @@ export const isValidPaddleWebhook = async (event: WebhookEvent): Promise<boolean
 
   const payloadWithTime = `${webhookTimestamp}:${body}`
 
-  const computedHash = await computeSignature(config.webhookId, HMAC_SHA256, payloadWithTime)
-  return computedHash === webhookSignature
+  return verifySignature(config.webhookId, HMAC_SHA256, payloadWithTime, webhookSignature)
 }
