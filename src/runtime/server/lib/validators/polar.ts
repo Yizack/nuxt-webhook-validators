@@ -31,8 +31,12 @@ export const isValidPolarWebhook = async (event: WebhookEvent): Promise<boolean>
 
   const payload = `${webhookId}.${webhookTimestamp}.${body}`
 
-  const signature = webhookSignature.split(',')[1]
-  if (!signature) return false
+  for (const signatureEntry of webhookSignature.trim().split(/\s+/)) {
+    const signature = signatureEntry.split(',')[1]
+    if (!signature) continue
 
-  return verifySignature(config.secretKey, HMAC_SHA256, payload, signature, { encoding: 'base64' })
+    if (await verifySignature(config.secretKey, HMAC_SHA256, payload, signature, { encoding: 'base64' })) return true
+  }
+
+  return false
 }
