@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const META_SIGNATURE = 'X-Hub-Signature-256'.toLowerCase()
@@ -23,6 +23,5 @@ export const isValidMetaWebhook = async (event: WebhookEvent): Promise<boolean> 
 
   if (!body || prefix !== 'sha256' || !webhookSignature) return false
 
-  const computedHash = await computeSignature(config.appSecret, HMAC_SHA256, body)
-  return computedHash === webhookSignature
+  return verifySignature(config.appSecret, HMAC_SHA256, body, webhookSignature)
 }

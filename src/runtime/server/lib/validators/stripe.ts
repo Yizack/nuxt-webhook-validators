@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone, safeEqual } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const DEFAULT_TOLERANCE = 300
@@ -44,6 +44,9 @@ export const isValidStripeWebhook = async (event: WebhookEvent): Promise<boolean
 
   const payloadWithTime = `${webhookTimestamp}.${body}`
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, payloadWithTime)
-  return webhookSignatures.some(signature => safeEqual(computedHash, signature))
+  for (const signature of webhookSignatures) {
+    if (await verifySignature(config.secretKey, HMAC_SHA256, payloadWithTime, signature)) return true
+  }
+
+  return false
 }

@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const CALCOM_SIGNATURE = 'X-Cal-Signature-256'.toLowerCase()
@@ -19,6 +19,5 @@ export const isValidCalcomWebhook = async (event: WebhookEvent): Promise<boolean
 
   if (!signature || !body) return false
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, body)
-  return signature === computedHash
+  return verifySignature(config.secretKey, HMAC_SHA256, body, signature)
 }

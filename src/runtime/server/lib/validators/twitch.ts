@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const TWITCH_MESSAGE_ID = 'Twitch-Eventsub-Message-Id'.toLowerCase()
@@ -27,6 +27,8 @@ export const isValidTwitchWebhook = async (event: WebhookEvent): Promise<boolean
 
   const message = message_id + message_timestamp + body
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, message)
-  return HMAC_PREFIX + computedHash === message_signature
+  if (!message_signature.startsWith(HMAC_PREFIX)) return false
+
+  const signature = message_signature.slice(HMAC_PREFIX.length)
+  return verifySignature(config.secretKey, HMAC_SHA256, message, signature)
 }

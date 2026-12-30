@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone, safeEqual } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const POLAR_SIGNATURE_ID = 'webhook-id'
@@ -31,11 +31,12 @@ export const isValidPolarWebhook = async (event: WebhookEvent): Promise<boolean>
 
   const payload = `${webhookId}.${webhookTimestamp}.${body}`
 
-  const computedSignature = await computeSignature(config.secretKey, HMAC_SHA256, payload, { encoding: 'base64' })
-  // Standard Webhooks sends a space-separated list so a secret can be rotated
-  // without dropping in-flight events. Any one match is enough.
-  return webhookSignature.split(' ').some((entry) => {
-    const signature = entry.split(',')[1]
-    return !!signature && safeEqual(computedSignature, signature)
-  })
+  for (const signatureEntry of webhookSignature.trim().split(/\s+/)) {
+    const signature = signatureEntry.split(',')[1]
+    if (!signature) continue
+
+    if (await verifySignature(config.secretKey, HMAC_SHA256, payload, signature, { encoding: 'base64' })) return true
+  }
+
+  return false
 }

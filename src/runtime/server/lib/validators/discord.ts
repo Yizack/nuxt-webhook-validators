@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { verifyPublicSignature, ED25519, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, ED25519, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const DISCORD_SIGNATURE = 'x-signature-ed25519'
@@ -24,6 +24,7 @@ export const isValidDiscordWebhook = async (event: WebhookEvent): Promise<boolea
 
   const payloadWithTime = webhookTimestamp + body
 
-  const isValid = await verifyPublicSignature(config.publicKey, ED25519, payloadWithTime, webhookSignature)
-  return isValid
+  return verifySignature(config.publicKey, ED25519, payloadWithTime, webhookSignature, {
+    decodeKey: true,
+  })
 }

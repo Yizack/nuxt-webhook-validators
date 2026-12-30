@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA256, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const SLACK_SIGNATURE = 'X-Slack-Signature'.toLowerCase()
@@ -28,8 +28,8 @@ export const isValidSlackWebhook = async (event: WebhookEvent): Promise<boolean>
   if (now - Number.parseInt(timestamp) > DEFAULT_TOLERANCE) return false
 
   const [signatureVersion, webhookSignature] = fullSignature.split('=')
+  if (!webhookSignature) return false
   const payload = `${signatureVersion}:${timestamp}:${body}`
 
-  const computedHash = await computeSignature(config.secretKey, HMAC_SHA256, payload)
-  return computedHash === webhookSignature
+  return verifySignature(config.secretKey, HMAC_SHA256, payload, webhookSignature)
 }

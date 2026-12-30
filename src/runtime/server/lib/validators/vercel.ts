@@ -1,5 +1,5 @@
 import { type RequestEvent, getRequestHeaders } from 'nuxt/server'
-import { computeSignature, HMAC_SHA1, ensureConfiguration, readRawBodyClone } from '../utils'
+import { verifySignature, HMAC_SHA1, ensureConfiguration, readRawBodyClone } from '../utils'
 import type { WebhookEvent } from '../../types/event'
 
 const VERCEL_SIGNATURE = 'X-Vercel-Signature'.toLowerCase()
@@ -16,10 +16,9 @@ export const isValidVercelWebhook = async (event: WebhookEvent): Promise<boolean
   const headers = getRequestHeaders(event as RequestEvent)
   const body = await readRawBodyClone(event)
 
-  const header = headers[VERCEL_SIGNATURE]
+  const signature = headers[VERCEL_SIGNATURE]
 
-  if (!body || !header) return false
+  if (!body || !signature) return false
 
-  const bodySignature = await computeSignature(config.secretKey, HMAC_SHA1, body)
-  return bodySignature === header
+  return verifySignature(config.secretKey, HMAC_SHA1, body, signature)
 }
