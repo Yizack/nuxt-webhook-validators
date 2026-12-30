@@ -1,6 +1,26 @@
 # Changelog
 
 
+## v0.3.2
+
+[compare changes](https://github.com/Yizack/nuxt-webhook-validators/compare/v0.3.1...v0.3.2)
+
+### 🩹 Fixes
+
+- **module:** Add JSON import attribute ([5b9dfbe](https://github.com/Yizack/nuxt-webhook-validators/commit/5b9dfbe))
+- **signatures:** Verify signatures cryptographically ([50da705](https://github.com/Yizack/nuxt-webhook-validators/commit/50da705))
+- Accept any signature while a webhook secret is rotating ([#25](https://github.com/Yizack/nuxt-webhook-validators/pull/25))
+
+### 🏡 Chore
+
+- **module:** Expose package version meta ([f8a32e9](https://github.com/Yizack/nuxt-webhook-validators/commit/f8a32e9))
+- Reorder peer dependencies ([77aae83](https://github.com/Yizack/nuxt-webhook-validators/commit/77aae83))
+
+### ❤️ Contributors
+
+- Chryui <chryuico@gmail.com>
+- Yizack Rangel ([@Yizack](https://github.com/Yizack))
+
 ## v0.3.1
 
 [compare changes](https://github.com/Yizack/nuxt-webhook-validators/compare/v0.3.0...v0.3.1)
