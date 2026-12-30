@@ -1,6 +1,6 @@
 import { defineNuxtModule, createResolver, addServerImportsDir, resolveServerVariant } from '@nuxt/kit'
 import { defu } from 'defu'
-import pkg from '../package.json'
+import pkg from '../package.json' with { type: 'json' }
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ModuleOptions {}
